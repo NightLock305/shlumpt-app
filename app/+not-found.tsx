@@ -5,12 +5,12 @@ export default function NotFoundScreen() {
   return (
     <>
       <Stack.Screen options={{ title: "Oops!" }} />
-      <View className="flex-1 items-center justify-center bg-surface-dark p-5">
-        <Text className="text-white text-xl font-bold">
+      <View className="flex-1 items-center justify-center bg-alabaster p-5">
+        <Text className="text-charcoal text-xl font-bold">
           This screen doesn't exist.
         </Text>
         <Link href="/" className="mt-4 py-4">
-          <Text className="text-primary-400 text-sm">Go to home screen</Text>
+          <Text className="text-dusty-blue text-sm">Go to home screen</Text>
         </Link>
       </View>
     </>

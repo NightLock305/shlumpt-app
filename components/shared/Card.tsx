@@ -10,10 +10,10 @@ export default function Card({
   children,
   ...props
 }: CardProps) {
-  const bg = variant === "elevated" ? "bg-surface-elevated" : "bg-surface-card";
+  const bg = variant === "elevated" ? "bg-linen" : "bg-creme";
 
   return (
-    <View className={`${bg} rounded-2xl p-4 ${extraClass ?? ""}`} {...props}>
+    <View className={`${bg} rounded-2xl p-4 border border-linen ${extraClass ?? ""}`} {...props}>
       {children}
     </View>
   );

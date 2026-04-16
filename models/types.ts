@@ -4,6 +4,40 @@ export type ScheduleType = "school" | "work" | "college";
 
 export type ExceptionType = "no_school" | "late_start" | "day_off";
 
+// ── Permission Ranks ─────────────────────────
+export type UserRank = "user" | "moderator" | "admin";
+
+export const RANK_LABELS: Record<UserRank, string> = {
+  user: "User",
+  moderator: "Moderator",
+  admin: "Admin",
+};
+
+export const RANK_DESCRIPTIONS: Record<UserRank, string> = {
+  user: "Manage your own alarms & schedules",
+  moderator: "Create & manage shared district schedules",
+  admin: "Full control — manage users, permissions & app settings",
+};
+
+// Ordered from lowest to highest
+export const RANK_LEVELS: UserRank[] = ["user", "moderator", "admin"];
+
+export function hasMinRank(userRank: UserRank, requiredRank: UserRank): boolean {
+  return RANK_LEVELS.indexOf(userRank) >= RANK_LEVELS.indexOf(requiredRank);
+}
+
+// ── Profile ──────────────────────────────────
+export interface Profile {
+  id: string;
+  display_name: string | null;
+  username: string | null;
+  timezone: string;
+  has_onboarded: boolean;
+  rank: UserRank;
+  created_at: string;
+  updated_at: string;
+}
+
 // ── Alarm ──────────────────────────────────────
 export interface Alarm {
   id: string;
@@ -44,7 +78,23 @@ export interface ScheduleException {
   adjusted_time: string | null; // HH:mm for late starts
 }
 
-// ── Calendar ───────────────────────────────────
+// ── Calendar Event ────────────────────────────
+export interface CalendarEvent {
+  id: string;
+  user_id: string;
+  title: string;
+  start_time: string; // ISO timestamp
+  end_time: string; // ISO timestamp
+  is_all_day: boolean;
+  color_category: string; // maps to cal.* colors
+  alarm_enabled: boolean;
+  alarm_offset_minutes: number; // e.g. 15 = ring 15 min before
+  is_favorited: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+// ── Calendar Link ─────────────────────────────
 export interface CalendarLink {
   calendarId: string;
   calendarName: string;

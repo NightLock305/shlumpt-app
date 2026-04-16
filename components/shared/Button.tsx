@@ -13,17 +13,17 @@ interface ButtonProps extends TouchableOpacityProps {
 }
 
 const variantClasses = {
-  primary: "bg-primary-600",
-  secondary: "bg-surface-card",
-  danger: "bg-accent-coral/10",
+  primary: "bg-baby-blue",
+  secondary: "bg-creme border border-linen",
+  danger: "bg-blush/20 border border-blush",
   ghost: "bg-transparent",
 };
 
 const variantTextClasses = {
-  primary: "text-white",
-  secondary: "text-gray-300",
-  danger: "text-accent-coral",
-  ghost: "text-primary-400",
+  primary: "text-charcoal",
+  secondary: "text-charcoal",
+  danger: "text-dusty-rose",
+  ghost: "text-dusty-blue",
 };
 
 const sizeClasses = {
@@ -57,9 +57,7 @@ export default function Button({
       {...props}
     >
       {loading ? (
-        <ActivityIndicator
-          color={variant === "primary" ? "white" : "#818cf8"}
-        />
+        <ActivityIndicator color="#3E3E38" />
       ) : (
         <Text
           className={`font-semibold ${variantTextClasses[variant]} ${sizeTextClasses[size]}`}

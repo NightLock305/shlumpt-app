@@ -1,25 +1,34 @@
 import { Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { View } from "react-native";
 
 export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: "#818cf8",
-        tabBarInactiveTintColor: "#6b7280",
+        tabBarActiveTintColor: "#3E3E38",
+        tabBarInactiveTintColor: "#8A8680",
         tabBarStyle: {
-          backgroundColor: "#0f0f23",
-          borderTopColor: "#1a1a2e",
+          backgroundColor: "#EDE8DF",
+          borderTopColor: "#E5E1DA",
+          borderTopWidth: 1,
           height: 88,
           paddingBottom: 28,
           paddingTop: 8,
         },
-        headerStyle: {
-          backgroundColor: "#0f0f23",
-        },
-        headerTintColor: "#ffffff",
-        headerTitleStyle: {
+        tabBarLabelStyle: {
+          fontSize: 10,
           fontWeight: "600",
+          letterSpacing: 0.5,
+        },
+        headerStyle: {
+          backgroundColor: "#B8CCDA",
+        },
+        headerShadowVisible: false,
+        headerTintColor: "#3E3E38",
+        headerTitleStyle: {
+          fontWeight: "700",
+          fontSize: 17,
         },
       }}
     >
@@ -27,8 +36,8 @@ export default function TabLayout() {
         name="index"
         options={{
           title: "Home",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home-outline" size={size} color={color} />
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon name={focused ? "home" : "home-outline"} color={color} focused={focused} />
           ),
         }}
       />
@@ -36,17 +45,17 @@ export default function TabLayout() {
         name="alarms"
         options={{
           title: "Alarms",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="alarm-outline" size={size} color={color} />
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon name={focused ? "alarm" : "alarm-outline"} color={color} focused={focused} />
           ),
         }}
       />
       <Tabs.Screen
         name="schedule"
         options={{
-          title: "Schedule",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="calendar-outline" size={size} color={color} />
+          title: "Calendar",
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon name={focused ? "calendar" : "calendar-outline"} color={color} focused={focused} />
           ),
         }}
       />
@@ -54,11 +63,19 @@ export default function TabLayout() {
         name="settings"
         options={{
           title: "Settings",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="settings-outline" size={size} color={color} />
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon name={focused ? "settings" : "settings-outline"} color={color} focused={focused} />
           ),
         }}
       />
     </Tabs>
+  );
+}
+
+function TabIcon({ name, color, focused }: { name: keyof typeof Ionicons.glyphMap; color: string; focused: boolean }) {
+  return (
+    <View className={`items-center justify-center ${focused ? "bg-baby-blue/20 rounded-xl px-3 py-1" : ""}`}>
+      <Ionicons name={name} size={22} color={color} />
+    </View>
   );
 }

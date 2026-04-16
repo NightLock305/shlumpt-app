@@ -22,6 +22,7 @@ export const ALARM_SOUNDS = [
   { id: "classic", name: "Classic Bell", file: "classic-bell.mp3" },
   { id: "digital", name: "Digital Beep", file: "digital-beep.mp3" },
   { id: "nature", name: "Bird Song", file: "bird-song.mp3" },
+  { id: "none", name: "No Sound", file: null },
 ];
 
 export const OFF_KEYWORDS = [

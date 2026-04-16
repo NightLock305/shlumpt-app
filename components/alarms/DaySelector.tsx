@@ -24,14 +24,14 @@ export default function DaySelector({
           <TouchableOpacity
             key={day.key}
             className={`${pillSize} rounded-full items-center justify-center ${
-              active ? "bg-primary-600" : "bg-surface-elevated"
+              active ? "bg-baby-blue" : "bg-linen"
             }`}
             onPress={() => onToggle(day.key)}
             activeOpacity={0.7}
           >
             <Text
               className={`${textSize} font-semibold ${
-                active ? "text-white" : "text-gray-600"
+                active ? "text-charcoal" : "text-pebble"
               }`}
             >
               {day.short}

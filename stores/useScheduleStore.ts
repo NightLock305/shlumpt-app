@@ -1,9 +1,9 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { v4 as uuid } from "uuid";
+import * as Crypto from "expo-crypto";
 import type { Schedule, ScheduleException, ScheduleType, DayOfWeek, ExceptionType } from "@/models/types";
-import { supabase } from "@/lib/supabase";
+import { supabase, withAuthRetry } from "@/lib/supabase";
 
 interface ScheduleState {
   schedules: Schedule[];
@@ -33,10 +33,12 @@ export const useScheduleStore = create<ScheduleState>()(
       fetchSchedules: async () => {
         set({ loading: true });
         try {
-          const { data, error } = await supabase
-            .from("schedules")
-            .select("*")
-            .order("created_at", { ascending: false });
+          const { data, error } = await withAuthRetry(() =>
+            supabase
+              .from("schedules")
+              .select("*")
+              .order("created_at", { ascending: false })
+          );
 
           if (error) throw error;
           if (data) set({ schedules: data as Schedule[] });
@@ -51,7 +53,7 @@ export const useScheduleStore = create<ScheduleState>()(
         const now = new Date().toISOString();
         const newSchedule: Schedule = {
           ...scheduleData,
-          id: uuid(),
+          id: Crypto.randomUUID(),
           created_at: now,
           updated_at: now,
         };
@@ -59,7 +61,9 @@ export const useScheduleStore = create<ScheduleState>()(
         set((state) => ({ schedules: [...state.schedules, newSchedule] }));
 
         try {
-          const { error } = await supabase.from("schedules").insert(newSchedule);
+          const { error } = await withAuthRetry(() =>
+            supabase.from("schedules").insert(newSchedule)
+          );
           if (error) throw error;
         } catch (err) {
           set((state) => ({
@@ -82,10 +86,9 @@ export const useScheduleStore = create<ScheduleState>()(
         }));
 
         try {
-          const { error } = await supabase
-            .from("schedules")
-            .update(updated)
-            .eq("id", id);
+          const { error } = await withAuthRetry(() =>
+            supabase.from("schedules").update(updated).eq("id", id)
+          );
           if (error) throw error;
         } catch (err) {
           set({ schedules: prev });
@@ -101,7 +104,9 @@ export const useScheduleStore = create<ScheduleState>()(
         }));
 
         try {
-          const { error } = await supabase.from("schedules").delete().eq("id", id);
+          const { error } = await withAuthRetry(() =>
+            supabase.from("schedules").delete().eq("id", id)
+          );
           if (error) throw error;
         } catch (err) {
           set({ schedules: prev });
@@ -111,10 +116,12 @@ export const useScheduleStore = create<ScheduleState>()(
 
       fetchExceptions: async (scheduleId) => {
         try {
-          const { data, error } = await supabase
-            .from("schedule_exceptions")
-            .select("*")
-            .eq("schedule_id", scheduleId);
+          const { data, error } = await withAuthRetry(() =>
+            supabase
+              .from("schedule_exceptions")
+              .select("*")
+              .eq("schedule_id", scheduleId)
+          );
 
           if (error) throw error;
           if (data) {
@@ -133,15 +140,15 @@ export const useScheduleStore = create<ScheduleState>()(
       addException: async (exceptionData) => {
         const newException: ScheduleException = {
           ...exceptionData,
-          id: uuid(),
+          id: Crypto.randomUUID(),
         };
 
         set((state) => ({ exceptions: [...state.exceptions, newException] }));
 
         try {
-          const { error } = await supabase
-            .from("schedule_exceptions")
-            .insert(newException);
+          const { error } = await withAuthRetry(() =>
+            supabase.from("schedule_exceptions").insert(newException)
+          );
           if (error) throw error;
         } catch (err) {
           set((state) => ({
@@ -159,10 +166,9 @@ export const useScheduleStore = create<ScheduleState>()(
         }));
 
         try {
-          const { error } = await supabase
-            .from("schedule_exceptions")
-            .delete()
-            .eq("id", id);
+          const { error } = await withAuthRetry(() =>
+            supabase.from("schedule_exceptions").delete().eq("id", id)
+          );
           if (error) throw error;
         } catch (err) {
           set({ exceptions: prev });

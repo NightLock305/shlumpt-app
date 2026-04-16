@@ -19,20 +19,20 @@ export default function Header({
   const router = useRouter();
 
   return (
-    <View className="flex-row items-center justify-between px-6 pt-14 pb-4 bg-surface-dark">
+    <View className="flex-row items-center justify-between px-6 pt-14 pb-4 bg-alabaster">
       {showBack ? (
         <TouchableOpacity onPress={() => router.back()} className="p-1">
-          <Ionicons name="chevron-back" size={24} color="white" />
+          <Ionicons name="chevron-back" size={24} color="#3E3E38" />
         </TouchableOpacity>
       ) : (
         <View className="w-8" />
       )}
 
-      <Text className="text-white text-lg font-semibold">{title}</Text>
+      <Text className="text-charcoal text-lg font-semibold">{title}</Text>
 
       {rightAction ? (
         <TouchableOpacity onPress={rightAction.onPress} className="p-1">
-          <Ionicons name={rightAction.icon} size={24} color="white" />
+          <Ionicons name={rightAction.icon} size={24} color="#3E3E38" />
         </TouchableOpacity>
       ) : (
         <View className="w-8" />

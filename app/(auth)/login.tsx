@@ -1,108 +1,162 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import {
   View,
   Text,
   TextInput,
   TouchableOpacity,
   KeyboardAvoidingView,
+  ScrollView,
   Platform,
   ActivityIndicator,
   Alert,
+  type TextInput as TextInputType,
 } from "react-native";
 import { Link } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 import { supabase } from "@/lib/supabase";
 
 export default function LoginScreen() {
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const passwordRef = useRef<TextInputType>(null);
 
   async function handleLogin() {
-    if (!email || !password) {
+    if (!identifier || !password) {
       Alert.alert("Error", "Please fill in all fields");
       return;
     }
-
     setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
-    setLoading(false);
-
-    if (error) {
-      Alert.alert("Login Failed", error.message);
+    let email = identifier.trim();
+    if (!email.includes("@")) {
+      try {
+        const { data, error } = await supabase.rpc("get_email_by_username", {
+          lookup_username: email,
+        });
+        if (error || !data) {
+          setLoading(false);
+          Alert.alert("Login Failed", "No account found with that username.");
+          return;
+        }
+        email = data;
+      } catch {
+        setLoading(false);
+        Alert.alert("Login Failed", "Could not look up username.");
+        return;
+      }
     }
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    setLoading(false);
+    if (error) Alert.alert("Login Failed", error.message);
   }
 
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : "height"}
-      className="flex-1 bg-surface-dark"
+      className="flex-1 bg-alabaster"
     >
-      <View className="flex-1 justify-center px-8">
-        {/* Logo / Title */}
-        <View className="items-center mb-12">
-          <Text className="text-5xl font-bold text-white mb-2">Shlumpt</Text>
-          <Text className="text-lg text-gray-400">
-            Wake up smarter
+      <ScrollView
+        contentContainerClassName="flex-grow justify-center px-7"
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        bounces={false}
+      >
+        {/* Brand */}
+        <View className="items-center mb-14">
+          <View className="bg-baby-blue/25 w-20 h-20 rounded-full items-center justify-center mb-5">
+            <Ionicons name="moon" size={36} color="#92B4C7" />
+          </View>
+          <Text className="text-4xl font-bold text-charcoal tracking-tight">
+            Shlumpt
+          </Text>
+          <Text className="text-base text-stone mt-1.5 tracking-wide">
+            wake up smarter
           </Text>
         </View>
 
-        {/* Form */}
-        <View className="space-y-4">
-          <View>
-            <Text className="text-gray-400 text-sm mb-1 ml-1">Email</Text>
-            <TextInput
-              className="bg-surface-card text-white px-4 py-3.5 rounded-xl text-base"
-              placeholder="you@example.com"
-              placeholderTextColor="#6b7280"
-              value={email}
-              onChangeText={setEmail}
-              autoCapitalize="none"
-              keyboardType="email-address"
-              autoComplete="email"
-            />
+        {/* Form Card */}
+        <View className="bg-creme rounded-3xl px-5 py-6 border border-linen">
+          <View className="mb-4">
+            <Text className="text-charcoal text-xs font-semibold uppercase tracking-widest mb-2 ml-1">
+              Email or Username
+            </Text>
+            <View className="flex-row items-center bg-alabaster rounded-2xl px-4 py-3 border border-linen">
+              <Ionicons name="person-outline" size={18} color="#C9C5BE" />
+              <TextInput
+                className="flex-1 text-charcoal text-base ml-3"
+                placeholder="you@email.com or username"
+                placeholderTextColor="#C9C5BE"
+                value={identifier}
+                onChangeText={setIdentifier}
+                autoCapitalize="none"
+                autoCorrect={false}
+                keyboardAppearance="light"
+                returnKeyType="next"
+                onSubmitEditing={() => passwordRef.current?.focus()}
+                blurOnSubmit={false}
+              />
+            </View>
           </View>
 
-          <View className="mt-4">
-            <Text className="text-gray-400 text-sm mb-1 ml-1">Password</Text>
-            <TextInput
-              className="bg-surface-card text-white px-4 py-3.5 rounded-xl text-base"
-              placeholder="Your password"
-              placeholderTextColor="#6b7280"
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry
-              autoComplete="password"
-            />
+          <View className="mb-2">
+            <Text className="text-charcoal text-xs font-semibold uppercase tracking-widest mb-2 ml-1">
+              Password
+            </Text>
+            <View className="flex-row items-center bg-alabaster rounded-2xl px-4 py-3 border border-linen">
+              <Ionicons name="lock-closed-outline" size={18} color="#C9C5BE" />
+              <TextInput
+                ref={passwordRef}
+                className="flex-1 text-charcoal text-base ml-3"
+                placeholder="Your password"
+                placeholderTextColor="#C9C5BE"
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry
+                autoComplete="password"
+                keyboardAppearance="light"
+                returnKeyType="go"
+                onSubmitEditing={handleLogin}
+              />
+            </View>
           </View>
         </View>
 
-        {/* Login Button */}
+        {/* Sign In Button */}
         <TouchableOpacity
-          className="bg-primary-600 py-4 rounded-xl mt-8 items-center"
+          className="bg-baby-blue py-4.5 rounded-2xl mt-6 items-center flex-row justify-center"
           onPress={handleLogin}
           disabled={loading}
-          activeOpacity={0.8}
+          activeOpacity={0.75}
+          style={{
+            shadowColor: "#92B4C7",
+            shadowOffset: { width: 0, height: 4 },
+            shadowOpacity: 0.2,
+            shadowRadius: 12,
+            elevation: 6,
+          }}
         >
           {loading ? (
-            <ActivityIndicator color="white" />
+            <ActivityIndicator color="#3E3E38" />
           ) : (
-            <Text className="text-white text-base font-semibold">Sign In</Text>
+            <>
+              <Text className="text-charcoal text-base font-bold tracking-wide">
+                Sign In
+              </Text>
+              <Ionicons name="arrow-forward" size={18} color="#3E3E38" style={{ marginLeft: 8 }} />
+            </>
           )}
         </TouchableOpacity>
 
         {/* Register Link */}
-        <View className="flex-row justify-center mt-6">
-          <Text className="text-gray-400">Don't have an account? </Text>
+        <View className="flex-row justify-center mt-8 mb-8">
+          <Text className="text-stone text-sm">New here? </Text>
           <Link href="/(auth)/register" asChild>
             <TouchableOpacity>
-              <Text className="text-primary-400 font-semibold">Sign Up</Text>
+              <Text className="text-dusty-blue text-sm font-bold">Create an account</Text>
             </TouchableOpacity>
           </Link>
         </View>
-      </View>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }

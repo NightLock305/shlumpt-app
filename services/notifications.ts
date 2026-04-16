@@ -3,6 +3,13 @@ import { Platform } from "react-native";
 import { NOTIFICATION_CHANNEL_ID, NOTIFICATION_CHANNEL_NAME } from "@/utils/constants";
 
 // Configure how notifications appear when app is in foreground
+// Return shouldShowAlert: false so we can handle foreground alarms ourselves
+// by navigating to the alarm-ring screen
+// This handler runs ONLY when the app is in the FOREGROUND.
+// For alarms: show the banner briefly with sound so the user hears something,
+// then the addNotificationReceivedListener in _layout.tsx navigates to alarm-ring
+// which takes over with looping audio.
+// When backgrounded/killed, iOS delivers the notification directly with the .caf sound.
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowAlert: true,
@@ -20,9 +27,9 @@ export async function setupNotifications(): Promise<boolean> {
     await Notifications.setNotificationChannelAsync(NOTIFICATION_CHANNEL_ID, {
       name: NOTIFICATION_CHANNEL_NAME,
       importance: Notifications.AndroidImportance.MAX,
-      sound: "default",
-      vibrationPattern: [0, 250, 250, 250],
-      lightColor: "#6366f1",
+      sound: "alarm-loop-30s.caf",
+      vibrationPattern: [0, 500, 250, 500, 250, 500],
+      lightColor: "#92B4C7",
       lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
       bypassDnd: true,
     });
@@ -52,22 +59,29 @@ export async function scheduleAlarmNotification(
   hour: number,
   minute: number,
   label: string,
-  date: Date
+  date: Date,
+  soundId?: string
 ): Promise<string> {
   const trigger = new Date(date);
   trigger.setHours(hour, minute, 0, 0);
 
+  // Use system default sound for the notification banner.
+  // The alarm-ring screen handles persistent looping audio via expo-audio.
+  const alarmSound = soundId === "none" ? false : "default";
+
   const identifier = await Notifications.scheduleNotificationAsync({
     content: {
-      title: "Shlumpt",
+      title: "⏰ Shlumpt",
       subtitle: label,
       body: `Time to wake up! ${label}`,
-      sound: "default",
+      sound: alarmSound,
       categoryIdentifier: "alarm",
+      interruptionLevel: "timeSensitive",
       data: { alarmId, type: "alarm" },
       ...(Platform.OS === "android" && {
         channelId: NOTIFICATION_CHANNEL_ID,
         priority: "max",
+        vibrate: [0, 500, 250, 500, 250, 500],
       }),
     },
     trigger: {
@@ -99,12 +113,12 @@ export async function setupNotificationCategories(): Promise<void> {
     {
       identifier: "dismiss",
       buttonTitle: "Dismiss",
-      options: { opensAppToForeground: false },
+      options: { opensAppToForeground: true },
     },
     {
       identifier: "snooze",
       buttonTitle: "Snooze",
-      options: { opensAppToForeground: false },
+      options: { opensAppToForeground: true },
     },
   ]);
 }

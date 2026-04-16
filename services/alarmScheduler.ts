@@ -65,7 +65,8 @@ export async function rescheduleAllAlarms(
           decision.adjustedTime.hour,
           decision.adjustedTime.minute,
           alarm.label,
-          date
+          date,
+          alarm.sound_id
         );
 
         scheduledRecords.push({

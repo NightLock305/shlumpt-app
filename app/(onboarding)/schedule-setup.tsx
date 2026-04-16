@@ -1,18 +1,17 @@
 import { useState } from "react";
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  ScrollView,
-  Alert,
-} from "react-native";
+import { View, Text, TextInput, TouchableOpacity, ScrollView, Alert } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useScheduleStore } from "@/stores/useScheduleStore";
 import { useSession } from "@/hooks/useSession";
 import { DAYS_OF_WEEK, WEEKDAYS } from "@/utils/constants";
 import type { DayOfWeek, ScheduleType } from "@/models/types";
+
+const TYPE_CONFIG: Record<ScheduleType, { title: string; placeholder: string; icon: keyof typeof Ionicons.glyphMap; color: string; bgColor: string }> = {
+  school: { title: "School Schedule", placeholder: "e.g. Lincoln High School", icon: "school-outline", color: "#B8D4E3", bgColor: "bg-baby-blue/20" },
+  work: { title: "Work Schedule", placeholder: "e.g. Target, Starbucks", icon: "briefcase-outline", color: "#D9CDB7", bgColor: "bg-wheat/20" },
+  college: { title: "College Schedule", placeholder: "e.g. State University", icon: "library-outline", color: "#C5BFCF", bgColor: "bg-lavender/20" },
+};
 
 export default function ScheduleSetupScreen() {
   const router = useRouter();
@@ -27,6 +26,7 @@ export default function ScheduleSetupScreen() {
   const [loading, setLoading] = useState(false);
 
   const currentType = scheduleTypes[currentIndex];
+  const config = TYPE_CONFIG[currentType];
 
   function toggleDay(day: DayOfWeek) {
     setActiveDays((prev) =>
@@ -39,21 +39,10 @@ export default function ScheduleSetupScreen() {
       Alert.alert("Error", "Please enter a name for this schedule");
       return;
     }
-
     if (!user) return;
-
     setLoading(true);
-    await addSchedule({
-      user_id: user.id,
-      type: currentType,
-      name: name.trim(),
-      active_days: activeDays,
-      year_start: null,
-      year_end: null,
-    });
+    await addSchedule({ user_id: user.id, type: currentType, name: name.trim(), active_days: activeDays, year_start: null, year_end: null });
     setLoading(false);
-
-    // Move to next schedule type or permissions
     if (currentIndex < scheduleTypes.length - 1) {
       setCurrentIndex((i) => i + 1);
       setName("");
@@ -63,118 +52,108 @@ export default function ScheduleSetupScreen() {
     }
   }
 
-  const typeLabels: Record<ScheduleType, { title: string; placeholder: string; icon: keyof typeof Ionicons.glyphMap }> = {
-    school: {
-      title: "School Schedule",
-      placeholder: "e.g. Lincoln High School",
-      icon: "school-outline",
-    },
-    work: {
-      title: "Work Schedule",
-      placeholder: "e.g. Target, Starbucks",
-      icon: "briefcase-outline",
-    },
-    college: {
-      title: "College Schedule",
-      placeholder: "e.g. State University",
-      icon: "library-outline",
-    },
-  };
-
-  const config = typeLabels[currentType];
-
   return (
-    <ScrollView className="flex-1 bg-surface-dark" contentContainerClassName="px-8 pt-20 pb-12">
-      {/* Progress */}
-      <Text className="text-gray-500 text-sm mb-2">
-        Schedule {currentIndex + 1} of {scheduleTypes.length}
+    <ScrollView className="flex-1 bg-alabaster" contentContainerClassName="px-7 pt-20 pb-12">
+      <Text className="text-sm text-dusty-blue font-semibold uppercase tracking-widest mb-2">
+        Step 2 of 3 — {currentIndex + 1}/{scheduleTypes.length}
       </Text>
 
       <View className="flex-row items-center mb-2">
-        <Ionicons name={config.icon} size={28} color="#818cf8" />
-        <Text className="text-3xl font-bold text-white ml-3">
+        <View className={`${config.bgColor} w-10 h-10 rounded-xl items-center justify-center mr-3`}>
+          <Ionicons name={config.icon} size={22} color={config.color} />
+        </View>
+        <Text className="text-3xl font-bold text-charcoal tracking-tight">
           {config.title}
         </Text>
       </View>
 
-      <Text className="text-base text-gray-400 mb-8">
-        Set up your {currentType} schedule so Shlumpt knows when to wake you.
+      <Text className="text-base text-stone mb-8">
+        Tell Shlumpt when to wake you for {currentType}.
       </Text>
 
-      {/* Name */}
-      <Text className="text-gray-400 text-sm mb-1 ml-1">Name</Text>
-      <TextInput
-        className="bg-surface-card text-white px-4 py-3.5 rounded-xl text-base mb-6"
-        placeholder={config.placeholder}
-        placeholderTextColor="#6b7280"
-        value={name}
-        onChangeText={setName}
-      />
+      {/* Name Input */}
+      <View className="bg-creme rounded-2xl px-4 py-4 border border-linen mb-6">
+        <Text className="text-charcoal text-xs font-semibold uppercase tracking-widest mb-2">
+          Name
+        </Text>
+        <View className="flex-row items-center bg-alabaster rounded-xl px-4 py-3 border border-linen">
+          <Ionicons name="text-outline" size={16} color="#C9C5BE" />
+          <TextInput
+            className="flex-1 text-charcoal text-base ml-3"
+            placeholder={config.placeholder}
+            placeholderTextColor="#C9C5BE"
+            value={name}
+            onChangeText={setName}
+            keyboardAppearance="light"
+          />
+        </View>
+      </View>
 
       {/* Day Selector */}
-      <Text className="text-gray-400 text-sm mb-3 ml-1">Active Days</Text>
-      <View className="flex-row justify-between mb-8">
-        {DAYS_OF_WEEK.map((day) => (
+      <View className="bg-creme rounded-2xl px-4 py-4 border border-linen mb-6">
+        <Text className="text-charcoal text-xs font-semibold uppercase tracking-widest mb-3">
+          Active Days
+        </Text>
+        <View className="flex-row justify-between mb-4">
+          {DAYS_OF_WEEK.map((day) => {
+            const active = activeDays.includes(day.key);
+            return (
+              <TouchableOpacity
+                key={day.key}
+                className={`w-11 h-11 rounded-xl items-center justify-center ${
+                  active ? "bg-baby-blue" : "bg-alabaster border border-linen"
+                }`}
+                onPress={() => toggleDay(day.key)}
+                activeOpacity={0.7}
+              >
+                <Text className={`text-sm font-bold ${active ? "text-charcoal" : "text-pebble"}`}>
+                  {day.short}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
+        <View className="flex-row">
           <TouchableOpacity
-            key={day.key}
-            className={`w-11 h-11 rounded-full items-center justify-center ${
-              activeDays.includes(day.key)
-                ? "bg-primary-600"
-                : "bg-surface-card"
-            }`}
-            onPress={() => toggleDay(day.key)}
-            activeOpacity={0.7}
+            className="bg-alabaster px-4 py-2 rounded-xl border border-linen mr-2"
+            onPress={() => setActiveDays([...WEEKDAYS])}
           >
-            <Text
-              className={`text-sm font-semibold ${
-                activeDays.includes(day.key)
-                  ? "text-white"
-                  : "text-gray-500"
-              }`}
-            >
-              {day.short}
-            </Text>
+            <Text className="text-stone text-xs font-semibold">Weekdays</Text>
           </TouchableOpacity>
-        ))}
+          <TouchableOpacity
+            className="bg-alabaster px-4 py-2 rounded-xl border border-linen"
+            onPress={() => setActiveDays(DAYS_OF_WEEK.map((d) => d.key))}
+          >
+            <Text className="text-stone text-xs font-semibold">Every Day</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
-      {/* Quick select buttons */}
-      <View className="flex-row space-x-3 mb-8">
-        <TouchableOpacity
-          className="bg-surface-card px-4 py-2 rounded-lg"
-          onPress={() => setActiveDays([...WEEKDAYS])}
-        >
-          <Text className="text-gray-400 text-sm">Weekdays</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          className="bg-surface-card px-4 py-2 rounded-lg ml-3"
-          onPress={() =>
-            setActiveDays(DAYS_OF_WEEK.map((d) => d.key))
-          }
-        >
-          <Text className="text-gray-400 text-sm">Every Day</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Info */}
-      <View className="bg-surface-card rounded-xl p-4 mb-8 flex-row">
-        <Ionicons name="information-circle-outline" size={20} color="#6b7280" />
-        <Text className="text-gray-500 text-sm ml-2 flex-1">
-          You can add specific off days, holidays, and late starts after setup from the Schedule tab.
+      {/* Hint */}
+      <View className="flex-row bg-creme rounded-2xl p-4 mb-8 border border-linen items-start">
+        <Ionicons name="bulb-outline" size={18} color="#D9CDB7" />
+        <Text className="text-stone text-sm ml-2.5 flex-1 leading-5">
+          You can add specific off days, holidays, and late starts later from the Schedule tab.
         </Text>
       </View>
 
       {/* Save */}
       <TouchableOpacity
-        className="bg-primary-600 py-4 rounded-xl items-center"
+        className="bg-baby-blue py-4.5 rounded-2xl items-center"
         onPress={handleSave}
         disabled={loading}
-        activeOpacity={0.8}
+        activeOpacity={0.75}
+        style={{
+          shadowColor: "#92B4C7",
+          shadowOffset: { width: 0, height: 4 },
+          shadowOpacity: 0.2,
+          shadowRadius: 12,
+          elevation: 6,
+        }}
       >
-        <Text className="text-white text-base font-semibold">
-          {currentIndex < scheduleTypes.length - 1
-            ? "Save & Next"
-            : "Save & Continue"}
+        <Text className="text-charcoal text-base font-bold tracking-wide">
+          {currentIndex < scheduleTypes.length - 1 ? "Save & Next" : "Save & Continue"}
         </Text>
       </TouchableOpacity>
     </ScrollView>

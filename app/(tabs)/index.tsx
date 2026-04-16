@@ -5,133 +5,125 @@ import { useRouter } from "expo-router";
 import { useAlarmStore } from "@/stores/useAlarmStore";
 import { useScheduleStore } from "@/stores/useScheduleStore";
 import { useNextAlarm } from "@/hooks/useNextAlarm";
+import { useProfile } from "@/hooks/useProfile";
 import { formatTime, formatCountdown, formatDateShort } from "@/utils/dateHelpers";
+import { WeekCalendar } from "@/components/home/WeekCalendar";
 
 export default function HomeScreen() {
   const router = useRouter();
   const alarms = useAlarmStore((s) => s.alarms);
-  const schedules = useScheduleStore((s) => s.schedules);
   const fetchAlarms = useAlarmStore((s) => s.fetchAlarms);
   const fetchSchedules = useScheduleStore((s) => s.fetchSchedules);
   const { alarm: nextAlarm, fireTime, reason } = useNextAlarm();
+  const { profile } = useProfile();
 
-  const [now, setNow] = useState(new Date());
+  const [, setNow] = useState(new Date());
 
-  useEffect(() => {
-    fetchAlarms();
-    fetchSchedules();
-  }, []);
-
-  // Update countdown every minute
+  useEffect(() => { fetchAlarms(); fetchSchedules(); }, []);
   useEffect(() => {
     const interval = setInterval(() => setNow(new Date()), 60000);
     return () => clearInterval(interval);
   }, []);
 
-  const enabledCount = alarms.filter((a) => a.enabled).length;
+  const recurringCount = alarms.filter(
+    (a) => a.enabled && (a.custom_days.length > 0 || a.schedule_linked)
+  ).length;
+  const greeting = getGreeting();
+  const displayName = profile?.display_name || profile?.username || "";
 
   return (
-    <ScrollView
-      className="flex-1 bg-surface-dark"
-      contentContainerClassName="px-6 pt-4 pb-8"
-    >
+    <ScrollView className="flex-1 bg-alabaster" contentContainerClassName="px-6 pt-3 pb-8">
       {/* Greeting */}
-      <Text className="text-gray-400 text-base mb-1">{getGreeting()}</Text>
+      <Text className="text-stone text-sm tracking-wide">
+        {greeting}{displayName ? `, ${displayName}` : ""}
+      </Text>
 
-      {/* Next Alarm Card */}
-      <View className="bg-surface-card rounded-2xl p-6 mt-4 items-center">
+      {/* ── Hero: Next Alarm (tappable) ── */}
+      <TouchableOpacity
+        className="bg-creme rounded-3xl mt-4 overflow-hidden border border-linen"
+        style={{
+          shadowColor: "#8A8680",
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.06,
+          shadowRadius: 12,
+          elevation: 3,
+        }}
+        activeOpacity={nextAlarm ? 0.7 : 1}
+        onPress={() => {
+          if (nextAlarm) {
+            router.push({ pathname: "/alarm/[id]", params: { id: nextAlarm.id } });
+          }
+        }}
+        disabled={!nextAlarm}
+      >
         {nextAlarm && fireTime ? (
-          <>
-            <Text className="text-gray-500 text-sm mb-2">Next Alarm</Text>
-            <Text className="text-white text-5xl font-bold mb-1">
+          <View className="px-6 pt-7 pb-6 items-center">
+            <Text className="text-stone text-xs uppercase tracking-widest font-semibold mb-3">
+              Next Alarm
+            </Text>
+            <Text className="text-charcoal text-7xl font-extralight tracking-tighter">
               {formatTime(nextAlarm.hour, nextAlarm.minute)}
             </Text>
-            <Text className="text-primary-400 text-base mb-1">
-              {formatCountdown(fireTime)}
-            </Text>
-            <Text className="text-gray-500 text-sm">
+            <View className="flex-row items-center mt-3 bg-baby-blue/20 px-4 py-1.5 rounded-full">
+              <Ionicons name="time-outline" size={13} color="#92B4C7" />
+              <Text className="text-dusty-blue text-sm font-semibold ml-1.5">
+                {formatCountdown(fireTime)}
+              </Text>
+            </View>
+            <Text className="text-stone text-sm mt-2.5">
               {formatDateShort(fireTime)} — {nextAlarm.label}
             </Text>
             {reason && (
-              <View className="bg-surface-elevated rounded-lg px-3 py-1.5 mt-3">
-                <Text className="text-gray-500 text-xs">{reason}</Text>
+              <View className="bg-linen rounded-xl px-3 py-1.5 mt-3">
+                <Text className="text-stone text-xs">{reason}</Text>
               </View>
             )}
-          </>
+          </View>
         ) : (
-          <>
-            <Ionicons name="alarm-outline" size={48} color="#6b7280" />
-            <Text className="text-gray-500 text-base mt-3">
-              No upcoming alarms
-            </Text>
+          <View className="px-6 py-10 items-center">
+            <View className="bg-linen w-16 h-16 rounded-2xl items-center justify-center mb-4">
+              <Ionicons name="alarm-outline" size={32} color="#C9C5BE" />
+            </View>
+            <Text className="text-stone text-base font-medium">No upcoming alarms</Text>
             <TouchableOpacity
-              className="bg-primary-600 px-6 py-2.5 rounded-xl mt-4"
+              className="bg-baby-blue px-6 py-2.5 rounded-xl mt-4"
               onPress={() => router.push("/(tabs)/alarms")}
             >
-              <Text className="text-white font-medium">Create Alarm</Text>
+              <Text className="text-charcoal font-bold text-sm">Create Alarm</Text>
             </TouchableOpacity>
-          </>
+          </View>
         )}
+      </TouchableOpacity>
+
+      {/* ── Stats Row ── */}
+      <View className="flex-row mt-5 gap-3">
+        <TouchableOpacity
+          className="flex-1 bg-creme rounded-2xl p-4 border border-linen"
+          onPress={() => router.push("/(tabs)/alarms")}
+          activeOpacity={0.7}
+        >
+          <View className="bg-baby-blue/15 w-9 h-9 rounded-xl items-center justify-center mb-2.5">
+            <Ionicons name="alarm" size={18} color="#92B4C7" />
+          </View>
+          <Text className="text-charcoal text-2xl font-bold">{recurringCount}</Text>
+          <Text className="text-stone text-xs mt-0.5">Recurring Alarms</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          className="flex-1 bg-creme rounded-2xl p-4 border border-linen"
+          onPress={() => router.push("/(tabs)/schedule")}
+          activeOpacity={0.7}
+        >
+          <View className="bg-sage/15 w-9 h-9 rounded-xl items-center justify-center mb-2.5">
+            <Ionicons name="calendar" size={18} color="#C4CEBB" />
+          </View>
+          <Text className="text-charcoal text-2xl font-bold">Calendar</Text>
+          <Text className="text-stone text-xs mt-0.5">View schedules</Text>
+        </TouchableOpacity>
       </View>
 
-      {/* Quick Stats */}
-      <View className="flex-row mt-6 space-x-4">
-        <View className="flex-1 bg-surface-card rounded-xl p-4">
-          <View className="flex-row items-center mb-2">
-            <Ionicons name="alarm" size={18} color="#818cf8" />
-            <Text className="text-gray-400 text-sm ml-2">Active Alarms</Text>
-          </View>
-          <Text className="text-white text-2xl font-bold">{enabledCount}</Text>
-        </View>
-
-        <View className="flex-1 bg-surface-card rounded-xl p-4 ml-4">
-          <View className="flex-row items-center mb-2">
-            <Ionicons name="calendar" size={18} color="#34d399" />
-            <Text className="text-gray-400 text-sm ml-2">Schedules</Text>
-          </View>
-          <Text className="text-white text-2xl font-bold">
-            {schedules.length}
-          </Text>
-        </View>
-      </View>
-
-      {/* Schedules Overview */}
-      {schedules.length > 0 && (
-        <View className="mt-6">
-          <Text className="text-white font-semibold text-lg mb-3">
-            Your Schedules
-          </Text>
-          {schedules.map((schedule) => (
-            <TouchableOpacity
-              key={schedule.id}
-              className="bg-surface-card rounded-xl p-4 mb-3 flex-row items-center"
-              onPress={() => router.push("/(tabs)/schedule")}
-              activeOpacity={0.7}
-            >
-              <View className="bg-primary-600/20 w-10 h-10 rounded-full items-center justify-center mr-3">
-                <Ionicons
-                  name={
-                    schedule.type === "school"
-                      ? "school-outline"
-                      : schedule.type === "work"
-                      ? "briefcase-outline"
-                      : "library-outline"
-                  }
-                  size={20}
-                  color="#818cf8"
-                />
-              </View>
-              <View className="flex-1">
-                <Text className="text-white font-medium">{schedule.name}</Text>
-                <Text className="text-gray-500 text-sm capitalize">
-                  {schedule.type} — {schedule.active_days.length} days/week
-                </Text>
-              </View>
-              <Ionicons name="chevron-forward" size={18} color="#6b7280" />
-            </TouchableOpacity>
-          ))}
-        </View>
-      )}
+      {/* ── 7-Day Rolling Calendar ── */}
+      <WeekCalendar />
     </ScrollView>
   );
 }

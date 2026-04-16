@@ -6,12 +6,7 @@ import { useSettingsStore } from "@/stores/useSettingsStore";
 
 export default function PermissionsScreen() {
   const router = useRouter();
-  const {
-    notifications,
-    calendar,
-    requestNotifications,
-    requestCalendar,
-  } = usePermissions();
+  const { notifications, calendar, requestNotifications, requestCalendar } = usePermissions();
   const setHasOnboarded = useSettingsStore((s) => s.setHasOnboarded);
 
   function handleFinish() {
@@ -20,95 +15,97 @@ export default function PermissionsScreen() {
   }
 
   return (
-    <View className="flex-1 bg-surface-dark px-8 pt-20">
-      <Text className="text-3xl font-bold text-white mb-2">
-        Almost there!
-      </Text>
-      <Text className="text-base text-gray-400 mb-10">
-        Shlumpt needs a couple of permissions to work its magic.
-      </Text>
+    <View className="flex-1 bg-alabaster px-7 pt-20 pb-12 justify-between">
+      <View>
+        <Text className="text-sm text-dusty-blue font-semibold uppercase tracking-widest mb-2">
+          Step 3 of 3
+        </Text>
+        <Text className="text-3xl font-bold text-charcoal tracking-tight">
+          Almost there!
+        </Text>
+        <Text className="text-base text-stone mt-2 mb-8">
+          Just a couple of permissions so your alarms work perfectly.
+        </Text>
 
-      {/* Notifications */}
-      <PermissionCard
-        icon="notifications-outline"
-        title="Notifications"
-        desc="Required for alarms to wake you up"
-        granted={notifications}
-        required
-        onRequest={requestNotifications}
-      />
+        <PermCard
+          icon="notifications-outline"
+          title="Notifications"
+          desc="Required — your alarms need this to wake you up"
+          granted={notifications}
+          required
+          color="#B8D4E3"
+          bgColor="bg-baby-blue/15"
+          onRequest={requestNotifications}
+        />
 
-      {/* Calendar */}
-      <PermissionCard
-        icon="calendar-outline"
-        title="Calendar Access"
-        desc="Optional — auto-detect off days from your calendar"
-        granted={calendar}
-        required={false}
-        onRequest={requestCalendar}
-      />
-
-      <View className="flex-1" />
+        <PermCard
+          icon="calendar-outline"
+          title="Calendar"
+          desc="Optional — auto-detect off days from your calendar"
+          granted={calendar}
+          required={false}
+          color="#C4CEBB"
+          bgColor="bg-sage/15"
+          onRequest={requestCalendar}
+        />
+      </View>
 
       <TouchableOpacity
-        className={`py-4 rounded-xl items-center mb-12 ${
-          notifications ? "bg-primary-600" : "bg-gray-700"
+        className={`py-4.5 rounded-2xl items-center flex-row justify-center ${
+          notifications ? "bg-baby-blue" : "bg-linen"
         }`}
         onPress={handleFinish}
         disabled={!notifications}
-        activeOpacity={0.8}
+        activeOpacity={0.75}
+        style={notifications ? {
+          shadowColor: "#92B4C7",
+          shadowOffset: { width: 0, height: 4 },
+          shadowOpacity: 0.2,
+          shadowRadius: 12,
+          elevation: 6,
+        } : undefined}
       >
-        <Text className="text-white text-base font-semibold">
-          {notifications ? "Let's Go!" : "Grant Notifications to Continue"}
+        <Text className={`text-base font-bold tracking-wide ${notifications ? "text-charcoal" : "text-pebble"}`}>
+          {notifications ? "Let's Go!" : "Enable Notifications to Continue"}
         </Text>
+        {notifications && <Ionicons name="sparkles" size={16} color="#3E3E38" style={{ marginLeft: 8 }} />}
       </TouchableOpacity>
     </View>
   );
 }
 
-function PermissionCard({
-  icon,
-  title,
-  desc,
-  granted,
-  required,
-  onRequest,
+function PermCard({
+  icon, title, desc, granted, required, color, bgColor, onRequest,
 }: {
-  icon: keyof typeof Ionicons.glyphMap;
-  title: string;
-  desc: string;
-  granted: boolean;
-  required: boolean;
+  icon: keyof typeof Ionicons.glyphMap; title: string; desc: string;
+  granted: boolean; required: boolean; color: string; bgColor: string;
   onRequest: () => Promise<boolean>;
 }) {
   return (
-    <View className="bg-surface-card rounded-xl p-4 mb-4 flex-row items-center">
-      <View
-        className={`w-12 h-12 rounded-full items-center justify-center mr-4 ${
-          granted ? "bg-accent-mint/20" : "bg-surface-elevated"
-        }`}
-      >
+    <View className="bg-creme rounded-2xl p-4 mb-3 flex-row items-center border border-linen">
+      <View className={`w-12 h-12 rounded-xl items-center justify-center mr-3.5 ${
+        granted ? "bg-sage/20" : bgColor
+      }`}>
         <Ionicons
           name={granted ? "checkmark-circle" : icon}
           size={24}
-          color={granted ? "#34d399" : "#9ca3af"}
+          color={granted ? "#C4CEBB" : color}
         />
       </View>
       <View className="flex-1">
         <View className="flex-row items-center">
-          <Text className="text-white font-semibold">{title}</Text>
-          {required && (
-            <Text className="text-accent-coral text-xs ml-2">Required</Text>
+          <Text className="text-charcoal font-semibold">{title}</Text>
+          {required && !granted && (
+            <View className="bg-dusty-rose/20 rounded-full px-2 py-0.5 ml-2">
+              <Text className="text-dusty-rose text-[10px] font-bold">REQUIRED</Text>
+            </View>
           )}
         </View>
-        <Text className="text-gray-500 text-sm mt-0.5">{desc}</Text>
+        <Text className="text-stone text-xs mt-0.5 leading-4">{desc}</Text>
       </View>
       {!granted && (
-        <TouchableOpacity
-          className="bg-primary-600 px-4 py-2 rounded-lg"
-          onPress={onRequest}
-        >
-          <Text className="text-white text-sm font-medium">Allow</Text>
+        <TouchableOpacity className="bg-alabaster px-4 py-2.5 rounded-xl border border-linen" onPress={onRequest}>
+          <Text className="text-charcoal text-xs font-bold">Allow</Text>
         </TouchableOpacity>
       )}
     </View>
